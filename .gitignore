@@ -1,0 +1,6 @@
+g6.env
+data/
+frigate/config/*
+!frigate/config/config.yml
+frigate/media/
+mosquitto/data/

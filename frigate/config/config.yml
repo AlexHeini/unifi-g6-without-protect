@@ -1,0 +1,33 @@
+# Replace 192.168.1.10 with your server (RECEIVER_IP).
+mqtt:
+  host: 172.17.0.1
+detectors:
+  cpu1:
+    type: cpu
+    num_threads: 3
+go2rtc:
+  streams:
+    g6: ["rtsp://192.168.1.10:8554/g6"]
+    g6_sub: ["rtsp://192.168.1.10:8554/g6_sub"]
+record:
+  enabled: true
+  continuous: {days: 0}
+  motion: {days: 3}
+  alerts: {retain: {days: 3}}
+  detections: {retain: {days: 3}}
+snapshots:
+  enabled: true
+  retain: {default: 3}
+objects:
+  track: [person, car, dog, cat]
+cameras:
+  g6:
+    ffmpeg:
+      inputs:
+        - path: rtsp://127.0.0.1:8554/g6
+          input_args: preset-rtsp-restream
+          roles: [record]
+        - path: rtsp://127.0.0.1:8554/g6_sub
+          input_args: preset-rtsp-restream
+          roles: [detect]
+    detect: {enabled: true, width: 1280, height: 720, fps: 5}

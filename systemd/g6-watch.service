@@ -1,0 +1,10 @@
+[Unit]
+Description=UniFi G6: restore stream settings after a camera reboot
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# Change user and path:
+User=pi
+ExecStart=/home/pi/unifi-g6-without-protect/g6.sh watch

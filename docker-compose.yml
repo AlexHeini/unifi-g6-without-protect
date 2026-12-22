@@ -1,0 +1,35 @@
+# docker compose up -d                      -> go2rtc only
+# docker compose --profile frigate up -d    -> plus Frigate (recording, detection) and MQTT
+services:
+  go2rtc:
+    image: ghcr.io/alexxit/go2rtc:latest
+    container_name: go2rtc
+    restart: unless-stopped
+    network_mode: host
+    volumes: ["./go2rtc:/config"]
+
+  mosquitto:
+    profiles: [frigate]
+    image: eclipse-mosquitto:2
+    container_name: mosquitto
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/data:/mosquitto/data
+
+  frigate:
+    profiles: [frigate]
+    image: ghcr.io/blakeblackshear/frigate:stable
+    container_name: frigate
+    restart: unless-stopped
+    network_mode: bridge
+    shm_size: 256m
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes:
+      - ./frigate/config:/config
+      - ./frigate/media:/media/frigate
+    tmpfs: ["/tmp/cache:size=1000000000"]
+    ports:
+      - "8971:8971"              # web interface with login
+      - "127.0.0.1:5000:5000"    # without login, local only

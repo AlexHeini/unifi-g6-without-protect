@@ -1,0 +1,13 @@
+# The camera pushes FLV over TCP. go2rtc starts the receiver when somebody watches.
+# h264_mp4toannexb is needed for Apple Home (otherwise it keeps loading).
+api:
+  listen: "127.0.0.1:1984"   # no login, so keep it local
+rtsp:
+  listen: ":8554"            # no login by default, see README (security)
+webrtc:
+  listen: ""
+streams:
+  g6:
+    - "exec:ffmpeg -hide_banner -loglevel error -f flv -i tcp://0.0.0.0:9552?listen=1 -c copy -bsf:v h264_mp4toannexb -rtsp_transport tcp -f rtsp {output}"
+  g6_sub:
+    - "exec:ffmpeg -hide_banner -loglevel error -f flv -i tcp://0.0.0.0:9553?listen=1 -c copy -bsf:v h264_mp4toannexb -rtsp_transport tcp -f rtsp {output}"
